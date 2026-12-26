@@ -28,6 +28,17 @@ const categoryColors: Record<string, string> = {
 export default function WikiViewer({ pages, selectedPage, onPageSelect }: WikiViewerProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [showDetail, setShowDetail] = useState(false);
+
+  const handlePageClick = (page: WikiPage) => {
+    onPageSelect(page);
+    setShowDetail(true);
+  };
+
+  const handleBack = () => {
+    setShowDetail(false);
+    onPageSelect(null as unknown as WikiPage);
+  };
 
   const filteredPages = pages.filter(page => {
     const matchesSearch = page.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -38,12 +49,12 @@ export default function WikiViewer({ pages, selectedPage, onPageSelect }: WikiVi
 
   const categories = ['all', 'source', 'entity', 'concept', 'analysis', 'overview'];
 
-  if (selectedPage) {
+  if (showDetail && selectedPage) {
     return (
       <div className="p-6 lg:p-8 max-w-4xl mx-auto">
         {/* Back button */}
         <button
-          onClick={() => onPageSelect(null as any)}
+          onClick={handleBack}
           className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
         >
           <ArrowLeft size={16} />
@@ -119,7 +130,7 @@ export default function WikiViewer({ pages, selectedPage, onPageSelect }: WikiVi
                 return (
                   <button
                     key={linkId}
-                    onClick={() => onPageSelect(linkedPage)}
+                    onClick={() => handlePageClick(linkedPage)}
                     className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 border border-gray-700 rounded-lg text-sm text-gray-300 hover:text-white hover:border-violet-500/50 transition-all"
                   >
                     <FileText size={12} className="text-violet-400" />
@@ -179,7 +190,7 @@ export default function WikiViewer({ pages, selectedPage, onPageSelect }: WikiVi
         {filteredPages.map(page => (
           <button
             key={page.id}
-            onClick={() => onPageSelect(page)}
+            onClick={() => handlePageClick(page)}
             className="bg-gray-900 border border-gray-800 rounded-xl p-4 text-left hover:border-gray-700 hover:bg-gray-800/30 transition-all group"
           >
             <div className="flex items-start justify-between gap-2 mb-2">
